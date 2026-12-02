@@ -1,0 +1,136 @@
+{
+  "Letterboxd": {
+    "app_store_ids": [
+      "1054271011"
+    ],
+    "competitors": [
+      {
+        "name": "Trakt",
+        "app_store_id": "1514873602",
+        "news_query": "Trakt.tv",
+        "reddit_query": "trakt app",
+        "watch_url": null
+      },
+      {
+        "name": "SIMKL",
+        "app_store_id": "1229691035",
+        "news_query": "SIMKL",
+        "reddit_query": "simkl",
+        "watch_url": "https://simkl.com/vip"
+      },
+      {
+        "name": "Moviebase",
+        "app_store_id": "6795568303",
+        "news_query": "Moviebase app",
+        "reddit_query": "moviebase app",
+        "watch_url": null
+      }
+    ]
+  },
+  "Serato": {
+    "app_store_ids": [
+      "6754231707"
+    ],
+    "competitors": [
+      {
+        "name": "djay",
+        "app_store_id": "450527929",
+        "news_query": "Algoriddim djay",
+        "reddit_query": "djay pro",
+        "watch_url": "https://www.algoriddim.com/djay-pro-mac"
+      },
+      {
+        "name": "rekordbox",
+        "app_store_id": "1487048203",
+        "news_query": "rekordbox AlphaTheta",
+        "reddit_query": "rekordbox",
+        "watch_url": "https://rekordbox.com/en/plan/"
+      },
+      {
+        "name": "Traktor",
+        "app_store_id": null,
+        "news_query": "Native Instruments Traktor",
+        "reddit_query": "traktor dj",
+        "watch_url": null
+      }
+    ]
+  },
+  "AeroPress": {
+    "app_store_ids": [],
+    "competitors": [
+      {
+        "name": "Delter Coffee Press",
+        "app_store_id": null,
+        "news_query": "Delter coffee press",
+        "reddit_query": "delter coffee press",
+        "watch_url": null
+      },
+      {
+        "name": "Hario V60",
+        "app_store_id": null,
+        "news_query": "Hario V60",
+        "reddit_query": "hario v60",
+        "watch_url": null
+      },
+      {
+        "name": "Clever Dripper",
+        "app_store_id": null,
+        "news_query": "Clever Dripper coffee",
+        "reddit_query": "clever dripper",
+        "watch_url": null
+      }
+    ]
+  },
+  "Dribbble": {
+    "app_store_ids": [],
+    "competitors": [
+      {
+        "name": "Behance",
+        "app_store_id": "489667151",
+        "news_query": "Behance Adobe",
+        "reddit_query": "behance",
+        "watch_url": "https://www.behance.net/pro"
+      },
+      {
+        "name": "Layers",
+        "app_store_id": null,
+        "news_query": "Layers design community",
+        "reddit_query": "layers.to design",
+        "watch_url": null
+      },
+      {
+        "name": "Contra",
+        "app_store_id": null,
+        "news_query": "Contra freelance platform",
+        "reddit_query": "contra freelance",
+        "watch_url": "https://contra.com/pricing"
+      }
+    ]
+  },
+  "Creative Market": {
+    "app_store_ids": [],
+    "competitors": [
+      {
+        "name": "Envato",
+        "app_store_id": null,
+        "news_query": "Envato",
+        "reddit_query": "envato elements",
+        "watch_url": "https://elements.envato.com/pricing"
+      },
+      {
+        "name": "Design Cuts",
+        "app_store_id": null,
+        "news_query": "Design Cuts",
+        "reddit_query": "design cuts",
+        "watch_url": null
+      },
+      {
+        "name": "Adobe Stock",
+        "app_store_id": null,
+        "news_query": "Adobe Stock",
+        "reddit_query": "adobe stock",
+        "watch_url": null
+      }
+    ]
+  }
+}

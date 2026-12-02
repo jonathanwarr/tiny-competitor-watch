@@ -1,0 +1,7 @@
+{
+  "outputDirectory": "public",
+  "functions": {
+    "api/run.py": { "maxDuration": 120 },
+    "api/brief.py": { "maxDuration": 10 }
+  }
+}

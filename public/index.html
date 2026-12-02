@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiny Competitor Watch</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316181d'/%3E%3Ccircle cx='14' cy='14' r='6.5' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Cpath d='M19 19l6 6' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#16181d;--muted:#5d6470;--line:#e6e3dc;--bg:#f7f5f0;--card:#fff;
+--act:#c2410c;--act-bg:#fff1e8;--watch:#a16207;--watch-bg:#fef7e0;--quiet:#3f6f52;--quiet-bg:#eaf4ee;
+--neg:#d9480f;--pos:#2f9e44;--mix:#868e96;--blue:#3b5bdb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Inter,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:48px 24px 64px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.pulse{width:56px;height:14px;overflow:visible}
+.pulse path{fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90;animation:pulse 2.2s cubic-bezier(.45,0,.2,1) infinite}
+@keyframes pulse{0%{stroke-dashoffset:90;opacity:1}60%{stroke-dashoffset:0;opacity:1}85%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:90;opacity:0}}
+@media (prefers-reduced-motion:reduce){.pulse path{animation:none;stroke-dashoffset:0}}
+h1{font:600 40px/1.1 Georgia,"Times New Roman",serif;margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 28px;max-width:620px}
+
+/* Controls */
+.start{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.big{width:100%;font:inherit;font-size:18px;font-weight:600;padding:16px;border-radius:11px;border:0;background:var(--ink);color:#fff;cursor:pointer}
+.big:hover{background:#2b2f37}
+.big small{display:block;font-size:13px;font-weight:400;color:#c9ccd3;margin-top:2px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:16px 0 12px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+select,input{font:inherit;font-size:15px;padding:9px 12px;border:1px solid #d6d2c8;border-radius:9px;background:#fff;color:var(--ink)}
+select{flex:1;min-width:200px}
+input#url{flex:1 1 100%}
+.codeRow{margin-top:12px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+input#code{width:170px}
+button.secondary{font:inherit;font-size:15px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.msg{margin-top:12px;font-size:14px;color:var(--act);min-height:0}
+.again{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.again span{color:var(--muted);font-size:14px}
+
+/* Progress */
+.progress{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 22px}
+.prow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow .name{flex:1;font-weight:600}
+.prow .state{font-size:14px;color:var(--muted)}
+.spinner{width:14px;height:14px;border:2px solid #d6d2c8;border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite;flex:none}
+.tick{width:14px;text-align:center;flex:none;color:var(--quiet);font-weight:700}
+.wait{width:14px;height:14px;border-radius:50%;border:2px solid #e6e3dc;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.elapsed{font-size:13px;color:var(--muted);margin:10px 2px 0}
+
+/* Summary */
+.summary{background:var(--ink);color:#fff;border-radius:14px;padding:20px 24px;margin-bottom:18px}
+.summary .headline{font:600 24px/1.25 Georgia,serif;margin:0 0 4px;color:#fff}
+.summary p{margin:0;color:#c9ccd3;font-size:14px}
+.section-label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:28px 0 10px;font-weight:600}
+
+/* Report card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:14px}
+.card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h2{font:600 26px/1.2 Georgia,serif;margin:0;margin-right:4px}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;letter-spacing:.02em;white-space:nowrap}
+.pill.act{background:var(--act-bg);color:var(--act)}.pill.watch{background:var(--watch-bg);color:var(--watch)}
+.pill.quiet{background:var(--quiet-bg);color:var(--quiet)}.pill.low,.pill.err{background:#f1f3f5;color:var(--muted)}
+.reason{color:var(--muted);font-size:14px;margin:6px 0 16px}
+.action{background:#f4f6fb;border-radius:10px;padding:14px 16px;margin-bottom:18px}
+.action.none{background:#f4f7f5}
+.action-l{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.action.none .action-l{color:var(--quiet)}
+.action p{margin:4px 0 0;font-size:16px}
+.stats-label{margin:0 0 8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:16px}
+.stat{padding:0 14px;border-left:1px solid var(--line)}.stat:first-child{padding-left:0;border-left:0}
+.stat-v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat-l{font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
+.theme-note{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.h-small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 10px}
+.themes{list-style:none;padding:0;margin:0 0 8px}
+.theme{margin-bottom:14px}
+.theme-head{display:flex;align-items:center;gap:8px}
+.theme-name{font-weight:600;font-size:15px;flex:1}
+.theme-count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block;background:var(--c,var(--mix))}
+.negative{--c:var(--neg)}.positive{--c:var(--pos)}.mixed{--c:var(--mix)}
+.bar{height:4px;background:#f1efe9;border-radius:4px;margin:6px 0 6px 17px;overflow:hidden}
+.fill{display:block;height:100%;border-radius:4px;background:var(--c,var(--mix))}
+.theme-summary{margin:0 0 0 17px;font-size:14px;color:var(--muted)}
+blockquote{margin:18px 0 6px;padding:14px 18px;background:var(--bg);border-left:3px solid var(--ink);border-radius:0 8px 8px 0;font:italic 17px/1.5 Georgia,serif}
+cite{display:block;font:normal 13px/1.4 ui-sans-serif,-apple-system,sans-serif;color:var(--muted);margin-top:6px}
+cite a{color:inherit}
+.meta{font-size:12px;color:var(--muted);margin-top:14px}
+
+/* Accordion rows */
+details.row{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+details.row > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 18px}
+details.row > summary::-webkit-details-marker{display:none}
+details.row .rname{font-weight:600;font-size:17px;min-width:130px}
+details.row .rwhy{flex:1;color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.row .chev{color:var(--muted);transition:transform .2s;font-size:14px}
+details.row[open] .chev{transform:rotate(90deg)}
+details.row[open] > summary{border-bottom:1px solid var(--line)}
+details.row .card{border:0;margin:0;border-radius:0 0 12px 12px}
+details.row .card .card-head{display:none}
+
+.how{margin-top:44px;padding-top:28px;border-top:1px solid var(--line)}
+.how h3{font:600 22px/1.2 Georgia,serif;margin:0 0 16px;display:flex;align-items:center;gap:10px}
+.how h3::before{content:"";width:4px;height:22px;border-radius:2px;background:var(--blue)}
+.how-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.how-block{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.how-block h4{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.how-block ul{margin:0;padding-left:18px;font-size:14px}
+.how-block li{margin-bottom:5px}
+.how-block li:last-child{margin-bottom:0}
+.how-foot{font-size:13px;color:var(--muted);margin:14px 2px 0}
+@media (max-width:600px){h1{font-size:30px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}.stat:nth-child(3){padding-left:0;border-left:0}details.row .rwhy{display:none}}
+
+.builds{font-size:14px;color:var(--muted);margin:-14px 0 26px}
+.builds a{color:var(--blue);text-decoration:none;font-weight:600}
+.builds a:hover{text-decoration:underline}
+.sect{margin-top:22px}
+.moves{list-style:none;margin:0;padding:0}
+.move{padding:14px 0;border-top:1px solid var(--line)}
+.move:first-child{border-top:0;padding-top:4px}
+.move-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.move-co{font-weight:600;font-size:14px}
+.move-date{font-size:12px;color:var(--muted);margin-left:auto}
+.pill.t{background:#eef1f6;color:#3d4757;text-transform:capitalize}
+.pill.high{background:var(--act-bg);color:var(--act)}.pill.medium{background:var(--watch-bg);color:var(--watch)}.pill.low{background:#f1f3f5;color:var(--muted)}
+.move h4{margin:2px 0 2px;font-size:16px;line-height:1.4}
+.move .sowhat{margin:0;font-size:14px;color:var(--muted)}
+.srcs{margin:6px 0 0;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.srcs a{color:inherit}
+.empty-note{font-size:14px;color:var(--muted);margin:0;padding:6px 0}
+.tablewrap{overflow-x:auto;margin:0 -2px}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.cmp th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.cmp td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp tr.tiny td{background:#f7f5f0;font-weight:600}
+.cmp td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmp .sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.opps{list-style:none;margin:0;padding:0}
+.opp{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.opp .pill{margin-top:2px}
+.pill.opening{background:var(--quiet-bg);color:var(--quiet)}.pill.threat{background:var(--act-bg);color:var(--act)}
+.opp p{margin:0;font-size:15px}
+.opp small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.pagecheck{font-size:13px;color:var(--muted);margin:14px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker"><span>Tiny Competitor Watch</span>
+    <svg class="pulse" viewBox="0 0 64 16" aria-hidden="true"><path d="M0 8 H18 L22 3 L27 14 L32 1 L36 11 L39 8 H64"/></svg></p>
+  <h1>What are competitors doing?</h1>
+  <p class="sub">Tracks the last 30 days of competitor launches, price changes, funding and customer reviews for Tiny's companies, and tells you what it means and what to do.</p>
+  <p class="builds">Builds on <a href="https://tiny-portfolio-pulse.vercel.app" target="_blank" rel="noopener">Tiny Portfolio Pulse →</a>, which reads what Tiny's own customers are saying.</p>
+
+  <div id="app"></div>
+
+  <section class="how" id="how"><h3>How it works</h3><div id="howBody"></div></section>
+</div>
+
+<script>
+const NO_ACTION = "No action needed this week; keep monitoring.";
+const RANK = {Act: 0, Watch: 1, Quiet: 2};
+const MAT = {high: 0, medium: 1, low: 2};
+
+const S = {view: "start", companies: [], competitors: {}, requiresCode: false, model: "", windowDays: 30,
+           collectedAt: null, one: null, all: {}, errors: {}, current: null, label: "", started: 0, msg: "", code: ""};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cap = (s) => (s || "").charAt(0).toUpperCase() + (s || "").slice(1);
+const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"}) : "";
+const shortDate = (iso) => iso ? new Date(iso).toLocaleDateString(undefined, {month: "short", day: "numeric"}) : "";
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "source"; } };
+const statusWord = (s) => ({Act: "Needs attention", Watch: "Watch", Quiet: "Quiet"}[s] || s);
+
+function attention(c) {
+  const high = c.moves.filter(m => m.materiality === "high").length;
+  const med = c.moves.filter(m => m.materiality === "medium").length;
+  return (2 - RANK[c.status]) * 100 + high * 10 + med;
+}
+
+// ---------- report pieces ----------
+
+function movesHTML(c) {
+  if (!c.moves.length) return `<p class="empty-note">No material competitor moves found in the last ${S.windowDays} days.</p>`;
+  return `<ul class="moves">${c.moves.map(m => `
+    <li class="move">
+      <div class="move-head"><span class="move-co">${esc(m.competitor)}</span>
+        <span class="pill t">${esc(m.type)}</span><span class="pill ${esc(m.materiality)}">${esc(cap(m.materiality))}</span>
+        ${m.date ? `<span class="move-date">${shortDate(m.date)}</span>` : ""}</div>
+      <h4>${esc(m.headline)}</h4>
+      <p class="sowhat">${esc(m.so_what)}</p>
+      <div class="srcs">${m.sources.slice(0, 4).map(s => s.kind === "page"
+        ? `<span>✓ Seen on ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(host(s.url))}</a>` : "their site"} (compared with an archived copy)</span>`
+        : `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(host(s.url))}</a>`).join("")}
+        ${m.sources.length > 4 ? `<span>+${m.sources.length - 4} more</span>` : ""}</div>
+    </li>`).join("")}</ul>`;
+}
+
+function tableHTML(c) {
+  const cell = (x) => x ? `${esc(x.name)} <span class="sub">${x.count} mentions</span>` : `<span class="sub">—</span>`;
+  const showApp = c.table.some(r => r.has_app ?? r.app_store_avg_rating != null);
+  const rows = c.table.map(r => {
+    const hasApp = r.has_app ?? r.app_store_avg_rating != null;
+    const rating = !hasApp ? `<span class="sub">No app</span>`
+      : r.app_store_avg_rating != null
+        ? `${r.app_store_avg_rating.toFixed(2)}★<span class="sub">${r.app_store_reviews >= 100 ? "100+" : r.app_store_reviews} reviews</span>`
+        : `<span class="sub">No reviews this month</span>`;
+    return `<tr class="${r.is_tiny ? "tiny" : ""}"><td>${esc(r.name)}${r.is_tiny ? '<span class="sub">Tiny company</span>' : ""}</td>
+      ${showApp ? `<td class="num">${rating}</td>` : ""}<td class="num">${r.reddit_posts == null ? "—" : r.reddit_posts}</td>
+      <td>${r.is_tiny ? '<span class="sub">See Portfolio Pulse</span>' : cell(r.complaint)}</td>
+      <td>${r.is_tiny ? "" : cell(r.praise)}</td></tr>`;
+  }).join("");
+  const note = showApp ? "" : `<p class="theme-note" style="margin-top:10px">None of these have an app, so customer voice comes from Reddit.</p>`;
+  return `<div class="tablewrap"><table class="cmp"><thead><tr><th>Company</th>${showApp ? "<th>App Store rating</th>" : ""}<th>Reddit posts</th><th>Top complaint</th><th>Top praise</th></tr></thead><tbody>${rows}</tbody></table></div>${note}`;
+}
+
+function openingsHTML(c) {
+  if (!c.openings.length) return "";
+  return `<div class="sect"><p class="h-small">Openings and threats</p><ul class="opps">${c.openings.map(o => `
+    <li class="opp"><span class="pill ${esc(o.kind)}">${esc(cap(o.kind))}</span>
+      <div><p>${esc(o.text)}</p><small>${esc(o.competitor)} · based on ${o.evidence} ${o.evidence === 1 ? "review or post" : "reviews and posts"}</small></div></li>`).join("")}</ul></div>`;
+}
+
+function pageCheckHTML(c) {
+  if (!c.pages_tracked.length) return "";
+  const word = {changed: "changed", unchanged: "no change", no_baseline: "no archived copy", error: "couldn't check"};
+  return `<p class="pagecheck">Key pages checked against archived copies: ${c.pages_tracked.map(p =>
+    `${esc(p.competitor)} (${word[p.status] || esc(p.status)}${p.before_date ? ` since ${shortDate(p.before_date)}` : ""})`).join(" · ")}</p>`;
+}
+
+function reportBody(c) {
+  const none = (c.action || "").trim() === NO_ACTION;
+  return `
+    <div class="action ${none ? "none" : ""}"><span class="action-l">${none ? "Nothing to do this week" : "What to do this week"}</span>
+      <p>${esc(none ? "No competitor move is big enough to act on. Keep monitoring." : c.action)}</p></div>
+    <p class="reason">Why: ${esc(c.status_reason)}.</p>
+    <div class="sect"><p class="h-small">Competitor moves · last ${S.windowDays} days</p>${movesHTML(c)}</div>
+    <div class="sect"><p class="h-small">How they compare · last ${S.windowDays} days</p>${tableHTML(c)}</div>
+    ${openingsHTML(c)}
+    ${pageCheckHTML(c)}
+    <div class="meta">Competitor news, Reddit and page checks collected ${fmtDate(c.collected_at)} · App Store reviews live${c.seconds ? ` · ran in ${c.seconds}s` : ""}${c.notes?.length ? " · " + esc(c.notes.join(" · ")) : ""}</div>`;
+}
+
+const pills = (c) => `<span class="pill ${c.status.toLowerCase()}">${esc(statusWord(c.status))}</span>`;
+const fullCard = (c) => `<article class="card"><header class="card-head"><h2>${esc(c.company)}</h2>${pills(c)}</header>${reportBody(c)}</article>`;
+const rowCard = (c) => `<details class="row"><summary><span class="rname">${esc(c.company)}</span>${pills(c)}
+    <span class="rwhy">${esc(c.status_reason)}</span><span class="chev">▶</span></summary>
+    <article class="card"><header class="card-head"></header>${reportBody(c)}</article></details>`;
+
+function startPanel() {
+  return `<div class="start">
+    <button class="big" id="runAll">Run full portfolio<small>Checks all ${S.companies.length} companies against ${Object.values(S.competitors).flat().length} competitors · about 3 minutes</small></button>
+    <div class="or">or check one</div>
+    <div class="controls">
+      <select id="target">${S.companies.map(n => `<option value="${esc(n)}">${esc(n)} vs. ${esc((S.competitors[n] || []).join(", "))}</option>`).join("")}</select>
+      <button class="secondary" id="runOne">Check</button>
+    </div>
+    ${S.requiresCode ? `<div class="codeRow">Access code <input id="code" type="password" autocomplete="off"></div>` : ""}
+    <div class="msg" id="msg">${esc(S.msg)}</div>
+  </div>`;
+}
+
+const againBar = (text) => `<div class="again"><span>${text}</span><button class="secondary" id="reset">Start over</button></div>`;
+
+// ---------- views ----------
+
+function render() {
+  const app = $("app");
+  const secs = S.started ? Math.round((Date.now() - S.started) / 1000) : 0;
+
+  if (S.view === "start") {
+    app.innerHTML = startPanel();
+    $("runAll").onclick = runAll;
+    $("runOne").onclick = onRunOne;
+    if (S.code && $("code")) $("code").value = S.code;
+    return;
+  }
+  if (S.view === "running-one") {
+    app.innerHTML = `<div class="progress"><div class="prow"><span class="spinner"></span><span class="name">${esc(S.label)}</span>
+      <span class="state">Reading competitor news and reviews… ${secs}s</span></div></div>
+      <p class="elapsed">Usually takes 30–50 seconds.</p>`;
+    return;
+  }
+  if (S.view === "running-all") {
+    app.innerHTML = `<div class="progress">${S.companies.map(n => {
+      const r = S.all[n], e = S.errors[n], cur = S.current === n;
+      const icon = cur ? '<span class="spinner"></span>' : r ? '<span class="tick">✓</span>' : e ? '<span class="tick" style="color:var(--act)">!</span>' : '<span class="wait"></span>';
+      const state = cur ? `Reading… ${Math.round((Date.now() - S.stepStarted) / 1000)}s` : r ? pills(r) : e ? "Failed" : "Waiting";
+      return `<div class="prow">${icon}<span class="name">${esc(n)}</span><span class="state">${state}</span></div>`;
+    }).join("")}</div><p class="elapsed">${secs}s elapsed · about 30–50 seconds per company</p>`;
+    return;
+  }
+  if (S.view === "one") {
+    app.innerHTML = againBar(`Single check · ${esc(S.one.company)}`) + fullCard(S.one);
+    $("reset").onclick = reset;
+    return;
+  }
+  if (S.view === "all") {
+    const done = Object.values(S.all).sort((a, b) => attention(b) - attention(a));
+    const needs = done.filter(c => c.status === "Act");
+    const top = done[0], failed = Object.keys(S.errors);
+    const headline = needs.length === 0 ? "No big competitor moves this week."
+      : needs.length === 1 ? `${esc(needs[0].company)} needs attention this week.`
+      : `${needs.length} of ${done.length} companies need attention. Start with ${esc(top.company)}.`;
+    const totalMoves = done.reduce((a, c) => a + c.moves.length, 0);
+    const why = needs.length ? `${top.status_reason}.` : "Every company is Watch or Quiet.";
+    app.innerHTML = againBar(`Full portfolio · ${done.length} companies · ${totalMoves} competitor ${totalMoves === 1 ? "move" : "moves"} found in the last ${S.windowDays} days`) +
+      `<div class="summary"><p class="headline">${headline}</p><p>${esc(why)}${failed.length ? ` Couldn't check: ${esc(failed.join(", "))}.` : ""}</p></div>` +
+      (top ? fullCard(top) : "") +
+      (done.length > 1 ? `<div class="section-label">The rest, by priority · tap to open</div>` + done.slice(1).map(rowCard).join("") : "");
+    $("reset").onclick = reset;
+  }
+}
+
+// ---------- actions ----------
+
+let ticker = null;
+const startTicker = () => { stopTicker(); ticker = setInterval(render, 1000); };
+const stopTicker = () => { if (ticker) clearInterval(ticker); ticker = null; };
+const readCode = () => { const el = $("code"); if (el) S.code = el.value.trim(); };
+
+async function callRun(payload) {
+  const res = await fetch("/api/run", {method: "POST", headers: {"content-type": "application/json"},
+    body: JSON.stringify({...payload, code: S.code || ""})});
+  let body = {};
+  try { body = await res.json(); } catch { body = {error: `Server error (${res.status}).`}; }
+  if (!res.ok) throw new Error(body.error || `Server error (${res.status}).`);
+  return body;
+}
+
+async function onRunOne() {
+  readCode();
+  const name = $("target").value;
+  S.msg = ""; S.label = name; S.view = "running-one"; S.started = Date.now(); render(); startTicker();
+  try { S.one = await callRun({company: name}); S.view = "one"; }
+  catch (e) { S.msg = e.message; S.view = "start"; }
+  stopTicker(); render(); window.scrollTo({top: 0});
+}
+
+async function runAll() {
+  readCode();
+  S.msg = ""; S.all = {}; S.errors = {}; S.view = "running-all"; S.started = Date.now(); render(); startTicker();
+  for (const name of S.companies) {
+    S.current = name; S.stepStarted = Date.now(); render();
+    try { S.all[name] = await callRun({company: name}); }
+    catch (e) {
+      S.errors[name] = e.message;
+      if (/access code/i.test(e.message)) { S.msg = e.message; S.view = "start"; S.current = null; stopTicker(); return render(); }
+    }
+  }
+  S.current = null; stopTicker();
+  if (!Object.keys(S.all).length) { S.msg = Object.values(S.errors)[0] || "Nothing could be checked."; S.view = "start"; }
+  else S.view = "all";
+  render(); window.scrollTo({top: 0});
+}
+
+function reset() { S.view = "start"; S.one = null; S.all = {}; S.errors = {}; S.msg = ""; S.started = 0; render(); }
+
+async function init() {
+  try {
+    const d = await (await fetch("/api/brief")).json();
+    Object.assign(S, {companies: d.companies, competitors: d.competitors, requiresCode: d.requires_code,
+                      model: d.model, windowDays: d.window_days, collectedAt: d.collected_at});
+  } catch { S.msg = "Couldn't reach the server."; }
+  $("howBody").innerHTML = `
+    <div class="how-grid">
+      <div class="how-block"><h4>1 · Collect</h4><ul>
+        <li>Competitor news from the last ${S.windowDays} days</li>
+        <li>Reddit posts about each competitor</li>
+        <li>Each competitor's key page, compared with an archived copy from about ${S.windowDays} days ago</li>
+        <li>App Store reviews, pulled live (for companies with an app)</li>
+        <li>News, Reddit and page checks are collected through Firecrawl and saved${S.collectedAt ? ` (last collected ${fmtDate(S.collectedAt)})` : ""}, so running this page costs no scraping credits</li>
+      </ul></div>
+      <div class="how-block"><h4>2 · Claude reads</h4><ul>
+        <li>Drops news that isn't really about the competitor</li>
+        <li>Groups articles about the same event into one move</li>
+        <li>Rates each move high, medium or low for the Tiny company</li>
+        <li>Finds each competitor's top complaint and praise</li>
+        <li>Names openings and threats, and one action when it's justified</li>
+      </ul></div>
+      <div class="how-block"><h4>3 · Python checks</h4><ul>
+        <li>Every move must cite a real article or a verified page change</li>
+        <li>A page change only counts if the quoted text is really on the page</li>
+        <li>Every count is computed from the data, not written by the model</li>
+        <li>Status is set by fixed rules</li>
+      </ul></div>
+      <div class="how-block"><h4>Status labels</h4><ul>
+        <li><strong>Needs attention</strong>: a competitor move rated high</li>
+        <li><strong>Watch</strong>: a competitor move rated medium</li>
+        <li><strong>Quiet</strong>: no material competitor moves</li>
+      </ul></div>
+    </div>
+    <p class="how-foot">Model: ${esc(S.model)} · Builds on Tiny Portfolio Pulse · Built by Jonathan Warr</p>`;
+  render();
+}
+init();
+</script>
+</body>
+</html>
